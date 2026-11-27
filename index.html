@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longevidad en datos · VETUS</title>
+<meta name="description" content="Las personas mayores en Chile según CASEN 2024 y la Encuesta de Bienestar Social 2025: una herramienta interactiva de VETUS.">
+<link rel="icon" href="assets/logo-vetus.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  /* Marca VETUS (vetus.cl) */
+  --primario: #9E1B22;
+  --primario-oscuro: #7A1A2C;
+  --primario-claro: #FDF2F3;
+  --acento: #D9383A;
+  --amarillo: #FFCC00;
+  --amarillo-claro: #FFFBE6;
+  --fondo: #FCFBFB;
+  --superficie: #FFFFFF;
+  --texto: #2B1810;
+  --texto-suave: #6E5D58;
+  --texto-tenue: #8F817C;
+  --linea: #EFE6E4;
+  --linea-fuerte: #DCCFCB;
+  --referencia: #A3958F;
+  --amarillo-dato: #D9A300; /* versión del amarillo de marca con contraste suficiente para barras */
+  --radio: 20px;
+  --radio-sm: 12px;
+  --sombra: 0 10px 30px -10px rgba(122, 26, 44, .12);
+  --sombra-alta: 0 20px 45px -12px rgba(158, 27, 34, .28);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  /* Pétalos, en el orden del logo, desde arriba y en sentido horario */
+  --p1: #9E1B22; --p2: #D9383A; --p3: #C8523B; --p4: #7A1A2C; --p5: #B82845; --p6: #E04E47;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body {
+  margin: 0;
+  font-family: "Plus Jakarta Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--primario); }
+h1, h2, h3 { line-height: 1.15; margin: 0; letter-spacing: -.02em; }
+.envoltura { width: min(1180px, 100% - 32px); margin-inline: auto; }
+
+/* Encabezado */
+.cabecera {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(252, 251, 251, .9);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--linea);
+}
+.cabecera .envoltura { display: flex; align-items: center; gap: 24px; height: 68px; }
+.cabecera img { height: 34px; display: block; }
+.cabecera nav { display: flex; gap: 22px; margin-left: auto; font-weight: 500; font-size: .95rem; }
+.cabecera nav a { color: var(--texto); text-decoration: none; }
+.cabecera nav a:hover { color: var(--primario); }
+.boton {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 22px; border-radius: 999px; border: 0;
+  font: inherit; font-weight: 700; font-size: .95rem; text-decoration: none; cursor: pointer;
+  color: #fff; background: linear-gradient(135deg, var(--primario), var(--primario-oscuro));
+  box-shadow: var(--sombra-alta);
+  transition: transform .3s var(--ease);
+}
+.boton:hover { transform: translateY(-2px); }
+.boton.secundario { color: var(--primario); background: var(--superficie); box-shadow: inset 0 0 0 1.5px var(--linea-fuerte); }
+@media (max-width: 860px) { .cabecera nav { display: none; } .cabecera .boton { margin-left: auto; } }
+
+/* Etiqueta tipo píldora */
+.pildora {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 999px;
+  background: var(--primario-claro); color: var(--primario-oscuro);
+  font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+}
+.pildora::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--amarillo); }
+
+/* Portada */
+.portada {
+  background: radial-gradient(circle at 12% 18%, var(--primario-claro) 0, var(--fondo) 55%);
+  padding: 56px 0 40px;
+}
+.portada .envoltura { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 48px; align-items: center; }
+.portada h1 { font-size: clamp(2.3rem, 5vw, 3.6rem); font-weight: 800; margin: 18px 0 20px; }
+.subrayado { color: var(--primario); position: relative; white-space: nowrap; }
+.subrayado::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -.08em; height: .2em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 9 C 50 2, 120 2, 198 7' stroke='%23FFCC00' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+}
+.portada .bajada { font-size: 1.1rem; color: var(--texto-suave); max-width: 34em; margin: 0 0 28px; }
+.portada .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 960px) { .portada .envoltura { grid-template-columns: 1fr; gap: 28px; } }
+
+/* Tarjetas */
+.tarjeta {
+  background: var(--superficie); border-radius: var(--radio);
+  box-shadow: var(--sombra); border: 1px solid var(--linea);
+}
+
+/* Flor */
+.flor-tarjeta { padding: 22px 22px 18px; }
+.flor-tarjeta h2 { font-size: 1.15rem; font-weight: 800; }
+.flor-tarjeta .nota { margin: 2px 0 10px; color: var(--texto-suave); font-size: .9rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer;
+  padding: 6px 13px; border-radius: 999px;
+  border: 1.5px solid var(--linea-fuerte); background: var(--superficie); color: var(--texto);
+  transition: background .2s, color .2s, border-color .2s;
+}
+.chip:hover { border-color: var(--primario); }
+.chip[aria-pressed="true"] { background: var(--primario); border-color: var(--primario); color: #fff; }
+.chip:disabled { opacity: .35; cursor: not-allowed; border-color: var(--linea); }
+.chips .separador { width: 1px; background: var(--linea-fuerte); margin: 4px 2px; }
+#flor { display: block; width: 100%; max-width: 520px; margin: 4px auto 0; overflow: visible; }
+#flor .petalo { transition: d .7s var(--ease); cursor: pointer; }
+#flor .petalo:hover, #flor .petalo.activo { filter: brightness(1.12); }
+#flor .referencia { transition: d .7s var(--ease); fill: none; stroke: var(--texto); stroke-width: 1.6; stroke-dasharray: 5 5; pointer-events: none; }
+#flor .guia { fill: none; stroke: var(--linea); stroke-width: 1; }
+#flor .guia-texto { font-size: 12px; fill: var(--texto-tenue); }
+#flor .rotulo { font-size: 15px; fill: var(--texto); font-weight: 700; }
+#flor .rotulo-valor { font-size: 15px; fill: var(--texto-suave); font-weight: 500; }
+.leyenda-flor { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; font-size: .88rem; }
+.leyenda-flor li { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid var(--linea); cursor: default; }
+.leyenda-flor .punto { width: 12px; height: 12px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg) translateY(2px); }
+.leyenda-flor .valor { font-weight: 700; font-variant-numeric: tabular-nums; }
+.leyenda-flor small { display: block; color: var(--texto-tenue); font-size: .78rem; line-height: 1.3; }
+.leyenda-flor .delta { font-size: .78rem; color: var(--texto-suave); font-weight: 600; text-align: right; display: block; }
+@media (max-width: 640px) { #flor .rotulo, #flor .rotulo-valor { display: none; } .leyenda-flor { grid-template-columns: 1fr; } }
+
+.como-leerlo {
+  margin-top: 14px; padding: 14px 16px; border-radius: var(--radio-sm);
+  background: var(--amarillo-claro); font-size: .92rem;
+}
+.como-leerlo strong:first-child { display: block; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--primario-oscuro); margin-bottom: 4px; }
+.como-leerlo p { margin: 0 0 6px; }
+.como-leerlo p:last-child { margin: 0; }
+
+/* Secciones */
+section.bloque { padding: 72px 0; }
+.titulo-seccion { max-width: 760px; margin-bottom: 32px; }
+.titulo-seccion h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); font-weight: 800; margin: 14px 0 10px; }
+.titulo-seccion p { color: var(--texto-suave); margin: 0; font-size: 1.05rem; }
+
+/* Cifras clave */
+.cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.cifra {
+  padding: 22px 22px 18px; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  position: relative; overflow: hidden; transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+}
+.cifra:hover { transform: translateY(-4px); box-shadow: var(--sombra-alta); }
+.cifra::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--color, var(--primario)); }
+.cifra .etiqueta { font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-suave); }
+.cifra .valor { font-size: 2.7rem; font-weight: 800; line-height: 1.1; margin: 8px 0 6px; letter-spacing: -.03em; }
+.cifra .texto { margin: 0; font-size: .95rem; }
+.cifra .pie { margin-top: 12px; font-size: .78rem; color: var(--texto-tenue); display: flex; justify-content: space-between; gap: 8px; }
+.cifra .pie span:last-child { color: var(--primario); font-weight: 700; }
+@media (max-width: 960px) { .cifras { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .cifras { grid-template-columns: 1fr; } }
+
+/* Cien personas mayores */
+.cien { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.cien-opciones { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.cien-frase { font-size: 1.35rem; font-weight: 600; line-height: 1.35; margin: 18px 0 8px; }
+.cien-frase .num { display: block; font-size: 4.2rem; font-weight: 800; color: var(--primario); line-height: 1; letter-spacing: -.04em; }
+.cien-detalle { font-size: .88rem; color: var(--texto-suave); margin: 0; }
+.cien-grilla { padding: 22px; }
+#cien-svg { display: block; width: 100%; max-width: 380px; margin: 0 auto; }
+#cien-svg .persona { transition: fill .35s var(--ease); }
+.cien-clave { display: flex; gap: 18px; justify-content: center; font-size: .82rem; color: var(--texto-suave); margin-top: 12px; flex-wrap: wrap; }
+.cien-clave i { display: inline-block; width: 10px; height: 14px; border-radius: 5px 5px 2px 2px; margin-right: 6px; vertical-align: -2px; }
+.rotulo-chips { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--primario-oscuro); margin: 0 0 6px; }
+@media (max-width: 860px) { .cien { grid-template-columns: 1fr; } }
+
+/* Las dos caras */
+.caras-controles { margin-bottom: 22px; }
+.caras-leyenda { display: flex; gap: 18px; flex-wrap: wrap; font-size: .85rem; color: var(--texto-suave); margin-top: 12px; }
+.caras-leyenda i { display: inline-block; width: 14px; height: 10px; border-radius: 0 3px 3px 0; margin-right: 6px; vertical-align: 0; }
+.caras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 1040px) { .caras { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .caras { grid-template-columns: 1fr; } }
+.cara { padding: 22px; position: relative; overflow: hidden; }
+.cara::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--color); }
+.cara h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 14px; }
+.cara-fila { margin-bottom: 14px; cursor: default; }
+.cara-fila .txt { display: flex; justify-content: space-between; gap: 12px; font-size: .9rem; margin-bottom: 5px; }
+.cara-fila .txt b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cara-pista { height: 14px; background: var(--linea); border-radius: 0 4px 4px 0; position: relative; }
+.cara-barra { height: 100%; border-radius: 0 4px 4px 0; transition: width .6s var(--ease); }
+.cara-ref { position: absolute; top: -3px; bottom: -3px; border-left: 1.5px dashed var(--texto-suave); transition: left .6s var(--ease); }
+.cara p.nota { margin: 4px 0 0; font-size: .85rem; color: var(--texto-suave); }
+
+/* Visor */
+.filtros {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.6fr); gap: 16px;
+  padding: 18px 20px; border-radius: var(--radio); background: var(--amarillo-claro);
+  border: 1px solid #F6EBB8; margin-bottom: 18px;
+}
+.filtros label, .filtro-corte .rot { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--primario-oscuro); margin-bottom: 6px; }
+.filtros select {
+  width: 100%; font: inherit; font-size: .95rem; padding: 9px 36px 9px 14px; border-radius: var(--radio-sm);
+  border: 1.5px solid var(--linea-fuerte); background: var(--superficie) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A1A2C' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center;
+  appearance: none; color: var(--texto);
+}
+.segmentado { display: inline-flex; background: var(--superficie); border: 1.5px solid var(--linea-fuerte); border-radius: 999px; padding: 3px; }
+.segmentado button { font: inherit; font-size: .88rem; font-weight: 600; border: 0; background: none; padding: 6px 14px; border-radius: 999px; cursor: pointer; color: var(--texto); }
+.segmentado button[aria-pressed="true"] { background: var(--primario); color: #fff; }
+@media (max-width: 860px) { .filtros { grid-template-columns: 1fr; } }
+
+.visor { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; }
+@media (max-width: 960px) { .visor { grid-template-columns: minmax(0, 1fr); } }
+.grafico-tarjeta { padding: 22px 22px 16px; }
+.grafico-cabeza { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.grafico-cabeza h3 { font-size: 1.25rem; font-weight: 800; }
+.grafico-cabeza .universo { color: var(--texto-suave); font-size: .88rem; margin: 4px 0 0; }
+.interruptor { font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; padding: 7px 14px; border-radius: 999px; border: 1.5px solid var(--texto); background: var(--superficie); color: var(--texto); white-space: nowrap; }
+.interruptor[aria-pressed="true"] { background: var(--texto); color: #fff; }
+.filtro-corte { margin: 16px 0 6px; }
+.filtro-poblacion { margin: 16px 0 0; }
+.filtro-poblacion .rot { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--primario-oscuro); margin-bottom: 6px; }
+.pob-grupos { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.pob-dim { display: flex; align-items: center; gap: 6px; }
+.pob-rot { font-size: .8rem; font-weight: 600; color: var(--texto-suave); }
+.segmentado.chico button { font-size: .8rem; padding: 5px 11px; }
+.segmentado button:disabled { opacity: .4; cursor: not-allowed; }
+.pob-nota { font-size: .8rem; color: var(--texto-suave); margin: 6px 0 0; min-height: 1em; }
+.pob-nota:empty { display: none; }
+#grafico { width: 100%; display: block; margin-top: 6px; }
+#grafico text { font-family: inherit; }
+#grafico .eje { font-size: 12px; fill: var(--texto-tenue); font-variant-numeric: tabular-nums; }
+#grafico .grilla { stroke: var(--linea); stroke-width: 1; }
+#grafico .base { stroke: var(--linea-fuerte); stroke-width: 1; }
+#grafico .nombre { font-size: 14px; fill: var(--texto); font-weight: 600; }
+#grafico .nombre.total { fill: var(--texto-suave); }
+#grafico .cifra-barra { font-size: 13px; fill: var(--texto); font-weight: 700; font-variant-numeric: tabular-nums; }
+#grafico .ic { stroke: var(--texto); stroke-width: 1.5; }
+#grafico .ref { stroke: var(--texto-suave); stroke-width: 1.5; stroke-dasharray: 4 4; }
+#grafico .fila:hover .barra { filter: brightness(1.15); }
+#grafico .alerta { fill: #B26A00; font-size: 13px; font-weight: 800; }
+.pie-grafico { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .8rem; color: var(--texto-suave); margin-top: 6px; align-items: center; }
+.pie-grafico i { display: inline-block; vertical-align: middle; margin-right: 6px; }
+.clave-barra { width: 14px; height: 10px; border-radius: 0 3px 3px 0; background: var(--primario); }
+.clave-total { width: 14px; height: 10px; border-radius: 0 3px 3px 0; background: var(--referencia); }
+.clave-ref { width: 16px; border-top: 1.5px dashed var(--texto-suave); }
+details.tabla { margin-top: 12px; font-size: .88rem; }
+details.tabla summary { cursor: pointer; font-weight: 700; color: var(--primario); }
+.tabla-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--linea); white-space: nowrap; }
+th { font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-suave); }
+td.num, th.num { text-align: right; }
+.lateral { padding: 20px; display: flex; flex-direction: column; gap: 14px; align-self: start; }
+.lateral .como-leerlo { margin: 0; }
+.ficha { font-size: .85rem; color: var(--texto-suave); }
+.ficha dt { font-weight: 700; color: var(--texto); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; margin-top: 8px; }
+.ficha dd { margin: 2px 0 0; }
+
+/* Método */
+.metodo { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.metodo .tarjeta { padding: 24px; }
+.metodo h3 { font-size: 1.15rem; font-weight: 800; margin-bottom: 8px; }
+.metodo p, .metodo li { font-size: .95rem; color: var(--texto-suave); }
+.metodo ul { padding-left: 18px; margin: 8px 0 0; }
+.metodo .ancho { grid-column: 1 / -1; }
+@media (max-width: 760px) { .metodo { grid-template-columns: 1fr; } }
+
+/* Pie */
+footer { background: linear-gradient(160deg, var(--primario-oscuro), var(--primario) 60%, var(--acento)); color: #fff; padding: 44px 0; margin-top: 40px; }
+footer .envoltura { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; }
+footer p { margin: 0; opacity: .9; font-size: .92rem; }
+footer a { color: #fff; font-weight: 700; }
+
+/* Tooltip */
+.tooltip {
+  position: fixed; z-index: 50; pointer-events: none; max-width: 280px;
+  background: var(--texto); color: #fff; border-radius: 10px; padding: 10px 12px;
+  font-size: .82rem; line-height: 1.45; box-shadow: 0 10px 30px rgba(0,0,0,.2);
+  opacity: 0; transition: opacity .15s;
+}
+.tooltip b { font-size: .9rem; }
+.tooltip .t-tenue { opacity: .75; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+
+<header class="cabecera">
+  <div class="envoltura">
+    <a href="https://www.vetus.cl/" aria-label="VETUS, ir al sitio principal"><img src="assets/logo-vetus.svg" alt="VETUS"></a>
+    <nav aria-label="Secciones">
+      <a href="#flor-seccion">La flor</a>
+      <a href="#cien">Cien personas</a>
+      <a href="#caras">Dos caras</a>
+      <a href="#visor">Explorar</a>
+      <a href="#metodo">Cómo se hizo</a>
+    </nav>
+    <a class="boton" href="https://www.vetus.cl/">vetus.cl <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+
+<main>
+<section class="portada" id="flor-seccion">
+  <div class="envoltura">
+    <div>
+      <span class="pildora">VETUS · Investigación social</span>
+      <h1>Envejecer en Chile, <span class="subrayado">pétalo a pétalo</span></h1>
+      <p class="bajada">Cerca de cuatro millones de personas tienen 60 años o más en Chile. Trabajan, sostienen hogares, cuidan, participan y también enfrentan necesidades. Esta herramienta reúne dos grandes encuestas nacionales, CASEN 2024 y la Encuesta de Bienestar Social 2025, para mirar la longevidad en sus distintas dimensiones.</p>
+      <div class="acciones">
+        <a class="boton" href="#visor">Explorar los datos <span aria-hidden="true">→</span></a>
+        <a class="boton secundario" href="#metodo">Cómo se hizo</a>
+      </div>
+    </div>
+
+    <div class="tarjeta flor-tarjeta">
+      <h2>La flor de la longevidad</h2>
+      <p class="nota">Cada pétalo es una dimensión del bienestar. Su largo va de 0 a 100%: más largo es mejor.</p>
+      <div class="chips" id="flor-grupos" role="group" aria-label="Grupo de personas mayores"></div>
+      <svg id="flor" viewBox="-300 -290 600 580" role="img" aria-labelledby="flor-desc"><desc id="flor-desc">Flor de seis pétalos con indicadores de bienestar para el grupo seleccionado.</desc></svg>
+      <ul class="leyenda-flor" id="flor-leyenda"></ul>
+      <div class="como-leerlo" id="flor-lectura" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="bloque" id="cifras">
+  <div class="envoltura">
+    <div class="titulo-seccion">
+      <span class="pildora">Cifras clave</span>
+      <h2>Lo que muestran las encuestas</h2>
+      <p>Seis resultados para empezar. Al seleccionar una cifra, se abre en el explorador con sus intervalos, universo y desagregaciones.</p>
+    </div>
+    <div class="cifras" id="cifras-lista"></div>
+  </div>
+</section>
+
+<section class="bloque" id="cien" style="background: var(--superficie); border-block: 1px solid var(--linea);">
+  <div class="envoltura">
+    <div class="titulo-seccion">
+      <span class="pildora">Cien personas mayores</span>
+      <h2>Si Chile tuviera cien personas mayores</h2>
+      <p>Elige una característica y un grupo. Cada figura representa a una de cada cien personas de 60 años o más.</p>
+    </div>
+    <div class="cien">
+      <div>
+        <span class="rotulo-chips">Característica</span>
+        <div class="cien-opciones" id="cien-indicadores" role="group" aria-label="Característica"></div>
+        <span class="rotulo-chips">Grupo</span>
+        <div class="chips" id="cien-grupos" role="group" aria-label="Grupo"></div>
+        <p class="cien-frase" id="cien-frase" aria-live="polite"></p>
+        <p class="cien-detalle" id="cien-detalle"></p>
+      </div>
+      <div class="tarjeta cien-grilla">
+        <svg id="cien-svg" viewBox="0 0 300 450" role="img" aria-labelledby="cien-frase"></svg>
+        <div class="cien-clave"><span><i style="background:var(--primario)"></i>Tiene la característica</span><span><i style="background:var(--linea-fuerte)"></i>No la tiene</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bloque" id="caras">
+  <div class="envoltura">
+    <div class="titulo-seccion">
+      <span class="pildora">Las dos caras</span>
+      <h2>Lo que va bien y lo que cuesta, al mismo tiempo</h2>
+      <p>Las personas mayores evalúan bien muchos ámbitos de su vida y, a la vez, enfrentan dificultades concretas en esos mismos ámbitos. Cada tarjeta pone lado a lado dos preguntas de la Encuesta de Bienestar Social 2025.</p>
+    </div>
+    <div class="caras-controles">
+      <span class="rotulo-chips">Grupo</span>
+      <div class="chips" id="caras-grupos" role="group" aria-label="Grupo"></div>
+      <div class="caras-leyenda">
+        <span><i style="background:var(--primario)"></i>Cara favorable</span>
+        <span><i style="background:var(--amarillo-dato)"></i>Cara difícil</span>
+        <span><i style="width:0;height:12px;border-left:1.5px dashed var(--texto-suave);border-radius:0"></i>Total 60+</span>
+      </div>
+    </div>
+    <div class="caras" id="caras-lista"></div>
+    <p style="color:var(--texto-suave);font-size:.88rem;margin:18px 0 0">Las dos barras responden preguntas distintas, así que no se restan ni se suman. Lo que muestran es que ambas situaciones están presentes en la misma población.</p>
+  </div>
+</section>
+
+<section class="bloque" id="visor" style="background: var(--superficie); border-block: 1px solid var(--linea);">
+  <div class="envoltura">
+    <div class="titulo-seccion">
+      <span class="pildora">Explorar datos</span>
+      <h2>Más de 200 indicadores, por grupo</h2>
+      <p>Elige un tema, un indicador y cómo comparar. Cada barra es una estimación ponderada; la línea punteada marca el total de personas de 60 años o más.</p>
+    </div>
+
+    <div class="filtros">
+      <div>
+        <span class="rot" style="display:block;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--primario-oscuro);margin-bottom:6px">Encuesta</span>
+        <div class="segmentado" id="f-fuente" role="group" aria-label="Encuesta">
+          <button data-v="todas" aria-pressed="true">Ambas</button>
+          <button data-v="C" aria-pressed="false">CASEN 2024</button>
+          <button data-v="E" aria-pressed="false">EBS 2025</button>
+        </div>
+      </div>
+      <div><label for="f-tema">Tema</label><select id="f-tema"></select></div>
+      <div><label for="f-ind">Indicador</label><select id="f-ind"></select></div>
+    </div>
+
+    <div class="visor">
+      <div class="tarjeta grafico-tarjeta">
+        <div class="grafico-cabeza">
+          <div>
+            <h3 id="g-titulo"></h3>
+            <p class="universo" id="g-universo"></p>
+          </div>
+          <button class="interruptor" id="f-ic" aria-pressed="true">Intervalos 95%</button>
+        </div>
+        <div class="filtro-poblacion" id="f-pob">
+          <span class="rot">Población</span>
+          <div class="pob-grupos">
+            <div class="pob-dim"><span class="pob-rot">Sexo</span>
+              <div class="segmentado chico" data-dim="sexo" role="group" aria-label="Sexo">
+                <button data-v="" aria-pressed="true" aria-label="Ambos sexos">Ambos</button><button data-v="H" aria-pressed="false">Hombres</button><button data-v="M" aria-pressed="false">Mujeres</button>
+              </div></div>
+            <div class="pob-dim"><span class="pob-rot">Edad</span>
+              <div class="segmentado chico" data-dim="edad" role="group" aria-label="Edad">
+                <button data-v="" aria-pressed="true" aria-label="Todas las edades">Todas</button><button data-v="1" aria-pressed="false">60–69</button><button data-v="2" aria-pressed="false">70–79</button><button data-v="3" aria-pressed="false">80+</button>
+              </div></div>
+            <div class="pob-dim"><span class="pob-rot">Área</span>
+              <div class="segmentado chico" data-dim="area" role="group" aria-label="Área">
+                <button data-v="" aria-pressed="true" aria-label="Urbano y rural">Todas</button><button data-v="U" aria-pressed="false">Urbano</button><button data-v="R" aria-pressed="false">Rural</button>
+              </div></div>
+          </div>
+          <p class="pob-nota" id="f-pob-nota" aria-live="polite"></p>
+        </div>
+        <div class="filtro-corte">
+          <span class="rot">Comparar según</span>
+          <div class="chips" id="f-corte" role="group" aria-label="Comparar según"></div>
+        </div>
+        <svg id="grafico" role="img" aria-labelledby="g-titulo"></svg>
+        <div class="pie-grafico" id="g-pie"></div>
+        <details class="tabla">
+          <summary>Ver como tabla</summary>
+          <div class="tabla-scroll"><table id="g-tabla"></table></div>
+        </details>
+      </div>
+      <aside class="tarjeta lateral">
+        <div class="como-leerlo" id="g-lectura" aria-live="polite"></div>
+        <dl class="ficha" id="g-ficha"></dl>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="bloque" id="metodo">
+  <div class="envoltura">
+    <div class="titulo-seccion">
+      <span class="pildora">Cómo se hizo</span>
+      <h2>Dos encuestas, dos miradas</h2>
+      <p>CASEN describe condiciones materiales; la EBS, cómo las personas evalúan y viven su situación. Se complementan, pero no deben leerse como una serie en el tiempo.</p>
+    </div>
+    <div class="metodo">
+      <div class="tarjeta">
+        <h3>CASEN 2024</h3>
+        <p>Encuesta de Caracterización Socioeconómica Nacional, Ministerio de Desarrollo Social y Familia. Se analizaron 51.861 personas de 60 años o más, que representan a 3.911.343 personas, y 36.608 hogares con personas mayores.</p>
+        <ul>
+          <li>Ingresos, pensiones, pobreza, trabajo, salud, dependencia funcional y vivienda.</li>
+          <li>Pobreza con la metodología 2024. Montos en pesos de 2024.</li>
+        </ul>
+      </div>
+      <div class="tarjeta">
+        <h3>Encuesta de Bienestar Social 2025</h3>
+        <p>Levantamiento telefónico entre julio y octubre de 2025, a partir de viviendas que respondieron CASEN 2024. Se analizaron 4.094 personas de 60 años o más, que representan a 4.009.387 personas.</p>
+        <ul>
+          <li>Satisfacción con la vida, soledad, síntomas PHQ-4, apoyo social, uso del tiempo y entorno.</li>
+          <li>Los datos marcados «CASEN 2024» dentro de la EBS son antecedentes de 2024.</li>
+        </ul>
+      </div>
+      <div class="tarjeta ancho">
+        <h3>Para leer bien los resultados</h3>
+        <ul>
+          <li>Todas las estimaciones son ponderadas. Los intervalos de 95% consideran estratos y conglomerados del diseño muestral (linealización de Taylor).</li>
+          <li>Cada indicador tiene su propio universo, indicado sobre el gráfico. Algunos son condicionales: por ejemplo, la dificultad de acceso a salud se calcula solo entre quienes necesitaron la prestación.</li>
+          <li>El símbolo <b style="color:#B26A00">!</b> marca estimaciones con menos de 60 casos o coeficiente de variación mayor a 20%. Conviene leerlas con cautela.</li>
+          <li>Las diferencias entre grupos son descriptivas. No se ajustan por otras características y no indican causas.</li>
+          <li>Las encuestas cubren a personas en viviendas particulares, no a residentes de establecimientos de larga estadía. No hay resultados por región ni comuna.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="envoltura">
+    <div>
+      <img src="assets/logo-vetus.svg" alt="VETUS" style="height:34px;filter:brightness(0) invert(1);margin-bottom:8px">
+      <p>Área de Investigación Social · Gonzalo Torres Rosales</p>
+    </div>
+    <p>Datos: Ministerio de Desarrollo Social y Familia, CASEN 2024 y EBS 2025.<br><a href="https://www.vetus.cl/">Volver a vetus.cl</a></p>
+  </div>
+</footer>
+
+<div class="tooltip" id="tooltip" role="tooltip"></div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+"use strict";
+const D = window.DATOS;
+const FUENTE = { C: "CASEN 2024", E: "EBS 2025" };
+const nf1 = new Intl.NumberFormat("es-CL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nf0 = new Intl.NumberFormat("es-CL", { maximumFractionDigits: 0 });
+const SVGNS = "http://www.w3.org/2000/svg";
+
+function fmt(v, unidad) {
+  if (v == null) return "—";
+  if (unidad === "proporcion") return nf1.format(v * 100) + "%";
+  if (unidad === "pesos") return "$" + nf0.format(v);
+  if (unidad === "años") return nf1.format(v) + " años";
+  if (unidad === "horas") return nf1.format(v) + " h";
+  return nf1.format(v);
+}
+function buscar(nombre, f, tema) {
+  const i = D.indicadores.find(x => x.nombre === nombre && (!f || x.f === f) && (!tema || x.tema === tema));
+  if (!i) console.warn("Indicador no encontrado:", nombre);
+  return i;
+}
+function el(tag, attrs = {}, padre) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (padre) padre.appendChild(e);
+  return e;
+}
+const esAlerta = c => /Revisar|No recomendable/.test(c || "");
+
+/* Tooltip */
+const tip = document.getElementById("tooltip");
+function mostrarTip(html, ev) {
+  tip.innerHTML = html;
+  tip.style.opacity = 1;
+  moverTip(ev);
+}
+function moverTip(ev) {
+  const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function ocultarTip() { tip.style.opacity = 0; }
+
+/* ---------- La flor ---------- */
+const PETALOS = [
+  { titulo: "Economía", texto: "Llega a fin de mes sin dificultad", f: "E", ind: "Llega a fin de mes con dificultad", invertir: true, color: "var(--p1)" },
+  { titulo: "Protección", texto: "Recibe pensión de vejez", f: "C", ind: "Recibe pensión de vejez", color: "var(--p2)",
+    nota: "Entre 60 y 64 años muchas personas aún no cumplen la edad legal de jubilación." },
+  { titulo: "Autonomía", texto: "Sin dependencia funcional", f: "C", ind: "Dependencia funcional", invertir: true, color: "var(--p3)" },
+  { titulo: "Bienestar", texto: "Satisfecho/a con su vida", f: "E", ind: "Satisfacción con vida", color: "var(--p4)" },
+  { titulo: "Vínculos", texto: "Rara vez o nunca se siente solo/a", f: "E", ind: "Soledad al menos a veces últimas cuatro semanas", invertir: true, color: "var(--p5)" },
+  { titulo: "Hogar", texto: "No pasó frío en su vivienda el último año", f: "E", ind: "Pasó frío dentro de la vivienda últimos doce meses", invertir: true, color: "var(--p6)" },
+];
+PETALOS.forEach(p => p.datos = buscar(p.ind, p.f));
+
+const GRUPOS_FLOR = [
+  ["total", "Total 60+"], null,
+  ["sexo", "Mujeres"], ["sexo", "Hombres"], null,
+  ["edad", "60 a 69"], ["edad", "70 a 79"], ["edad", "80 y más"], null,
+  ["area", "Urbano"], ["area", "Rural"],
+];
+
+function valorPetalo(p, corte, grupo) {
+  const r = p.datos?.g?.[corte]?.[grupo];
+  if (!r) return null;
+  const [e, lo, hi, n, cv, cal] = r;
+  return p.invertir
+    ? { e: 1 - e, lo: hi == null ? null : 1 - hi, hi: lo == null ? null : 1 - lo, n, cal }
+    : { e, lo, hi, n, cal };
+}
+
+const R0 = 20, RMAX = 205, ANCHO = 64;
+function formaPetalo(v) {
+  const L = R0 + Math.max(v, 0.02) * RMAX, w = ANCHO;
+  return `M0,${-R0 * .4} C${w * .5},${-L * .22} ${w * .62},${-L * .7} 0,${-L} C${-w * .62},${-L * .7} ${-w * .5},${-L * .22} 0,${-R0 * .4}Z`;
+}
+function fijarForma(path, d) {
+  path.setAttribute("d", d);
+  path.style.d = `path("${d}")`;
+}
+
+const flor = document.getElementById("flor");
+const capaGuias = el("g", {}, flor);
+[.25, .5, .75, 1].forEach(t => {
+  el("circle", { class: "guia", r: R0 + t * RMAX }, capaGuias);
+  const tx = el("text", { class: "guia-texto", x: 4, y: -(R0 + t * RMAX) - 3 }, capaGuias);
+  tx.textContent = (t * 100) + "%";
+});
+const capaPetalos = el("g", {}, flor);
+const capaRef = el("g", {}, flor);
+const capaRotulos = el("g", {}, flor);
+el("circle", { r: 19, fill: "var(--amarillo)" }, flor);
+
+const nodos = PETALOS.map((p, i) => {
+  const ang = i * 60;
+  const g = el("g", { transform: `rotate(${ang})` }, capaPetalos);
+  const path = el("path", { class: "petalo", fill: p.color, tabindex: 0, role: "img", "aria-label": p.titulo }, g);
+  const gr = el("g", { transform: `rotate(${ang})` }, capaRef);
+  const ref = el("path", { class: "referencia" }, gr);
+  const rad = (ang - 90) * Math.PI / 180, rr = RMAX + R0 + 30;
+  const x = Math.cos(rad) * rr, y = Math.sin(rad) * rr;
+  const ancla = Math.abs(x) < 10 ? "middle" : x > 0 ? "start" : "end";
+  const dy = y < -50 ? -8 : y > 50 ? 14 : 0;
+  const t1 = el("text", { class: "rotulo", x, y: y + dy, "text-anchor": ancla }, capaRotulos);
+  t1.textContent = p.titulo;
+  const t2 = el("text", { class: "rotulo-valor", x, y: y + dy + 18, "text-anchor": ancla }, capaRotulos);
+  return { path, ref, t2 };
+});
+
+let grupoFlor = ["total", "Total 60+"];
+const chipsFlor = document.getElementById("flor-grupos");
+GRUPOS_FLOR.forEach(gr => {
+  if (!gr) { const s = document.createElement("span"); s.className = "separador"; chipsFlor.appendChild(s); return; }
+  const b = document.createElement("button");
+  b.className = "chip"; b.textContent = gr[1];
+  b.setAttribute("aria-pressed", gr[1] === grupoFlor[1]);
+  b.onclick = () => {
+    grupoFlor = gr;
+    chipsFlor.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b));
+    dibujarFlor();
+  };
+  chipsFlor.appendChild(b);
+});
+
+function puntos(x) { return (x >= 0 ? "+" : "−") + nf1.format(Math.abs(x * 100)) + " pp"; }
+
+function dibujarFlor() {
+  const [corte, grupo] = grupoFlor;
+  const esTotal = corte === "total";
+  const leyenda = document.getElementById("flor-leyenda");
+  leyenda.innerHTML = "";
+  const filas = PETALOS.map((p, i) => {
+    const v = valorPetalo(p, corte, grupo);
+    const t = valorPetalo(p, "total", "Total 60+");
+    const n = nodos[i];
+    fijarForma(n.path, formaPetalo(v ? v.e : 0));
+    fijarForma(n.ref, formaPetalo(t.e));
+    n.ref.style.opacity = esTotal ? 0 : 1;
+    n.t2.textContent = v ? fmt(v.e, "proporcion") : "—";
+    const tipHtml = () => `<b>${p.titulo}</b><br>${p.texto}<br><b>${fmt(v.e, "proporcion")}</b> <span class="t-tenue">IC95 ${fmt(v.lo, "proporcion")} a ${fmt(v.hi, "proporcion")}</span><br>` +
+      (esTotal ? "" : `Total 60+: ${fmt(t.e, "proporcion")}<br>`) +
+      `<span class="t-tenue">${grupo} · ${FUENTE[p.f]} · n = ${nf0.format(v.n)}</span>` + (p.nota ? `<br><span class="t-tenue">${p.nota}</span>` : "");
+    n.path.onmouseenter = ev => mostrarTip(tipHtml(), ev);
+    n.path.onmousemove = moverTip;
+    n.path.onmouseleave = ocultarTip;
+    n.path.onfocus = () => { const r = n.path.getBoundingClientRect(); mostrarTip(tipHtml(), { clientX: r.right, clientY: r.top }); };
+    n.path.onblur = ocultarTip;
+
+    const li = document.createElement("li");
+    li.innerHTML = `<i class="punto" style="background:${p.color}"></i>
+      <span><b>${p.titulo}</b><small>${p.texto} · ${FUENTE[p.f]}</small></span>
+      <span><span class="valor">${fmt(v.e, "proporcion")}</span>${esTotal ? "" : `<span class="delta">${puntos(v.e - t.e)}</span>`}</span>`;
+    li.onmouseenter = () => n.path.classList.add("activo");
+    li.onmouseleave = () => n.path.classList.remove("activo");
+    leyenda.appendChild(li);
+    return { p, v, t };
+  });
+
+  const orden = [...filas].sort((a, b) => b.v.e - a.v.e);
+  const alto = orden[0], bajo = orden[orden.length - 1];
+  const quien = esTotal ? "las personas de 60 años o más" : `el grupo ${grupo.toLowerCase().startsWith("6") || grupo.startsWith("7") || grupo.startsWith("8") ? "de " + grupo + " años" : "«" + grupo + "»"}`;
+  let texto = `<strong>Cómo leerlo</strong><p>Para ${quien}, el pétalo más largo es <b>${alto.p.titulo.toLowerCase()}</b> (${fmt(alto.v.e, "proporcion")}) y el más corto, <b>${bajo.p.titulo.toLowerCase()}</b> (${fmt(bajo.v.e, "proporcion")}).</p>`;
+  if (!esTotal) {
+    const mayor = [...filas].sort((a, b) => Math.abs(b.v.e - b.t.e) - Math.abs(a.v.e - a.t.e))[0];
+    const d = mayor.v.e - mayor.t.e;
+    const separado = mayor.v.hi < mayor.t.lo || mayor.v.lo > mayor.t.hi;
+    texto += `<p>La mayor distancia con el total está en <b>${mayor.p.titulo.toLowerCase()}</b>: ${puntos(d)} (${fmt(mayor.v.e, "proporcion")} frente a ${fmt(mayor.t.e, "proporcion")}). ` +
+      (separado ? "Los intervalos de confianza no se superponen." : "Los intervalos de confianza se superponen, así que la diferencia puede deberse a la muestra.") + `</p>`;
+    if (corte === "edad" && grupo === "60 a 69") texto += `<p>${PETALOS[1].nota}</p>`;
+  } else {
+    texto += `<p>Elige un grupo para compararlo con el total, que queda dibujado con línea punteada.</p>`;
+  }
+  texto += `<p style="color:var(--texto-suave);font-size:.85rem">Cada pétalo viene de una pregunta distinta, de CASEN 2024 o de la EBS 2025. Los pétalos no se suman entre sí.</p>`;
+  document.getElementById("flor-lectura").innerHTML = texto;
+}
+dibujarFlor();
+
+/* ---------- Cifras clave ---------- */
+const CIFRAS = [
+  { etiqueta: "Sostén del hogar", f: "C", ind: "Participación de mayores en ingreso de hogares de edades mixtas promedio", corte: "total",
+    texto: v => `del ingreso de los hogares donde conviven con menores de 60 años proviene, en promedio, de las personas mayores.`, color: "var(--p1)" },
+  { etiqueta: "Trabajo", f: "C", ind: "Ocupados", texto: v => {
+      const g = buscar("Ocupados", "C").g.edad; return `está ocupado. Entre 60 y 69 años, ${fmt(g["60 a 69"][0], "proporcion")}.`; }, color: "var(--p2)" },
+  { etiqueta: "Ingresos", f: "C", ind: "Ingreso personal corregido mediana", texto: v => {
+      const g = buscar("Ingreso personal corregido mediana", "C").g.sexo; return `es el ingreso personal mediano: ${fmt(g.Hombres[0], "pesos")} entre hombres y ${fmt(g.Mujeres[0], "pesos")} entre mujeres.`; }, color: "var(--p3)" },
+  { etiqueta: "Bienestar", f: "E", ind: "Satisfacción con vida", texto: v => {
+      const d = buscar("Llega a fin de mes con dificultad", "E").g.total["Total 60+"][0]; return `está satisfecho/a con su vida, aunque ${fmt(d, "proporcion")} llega a fin de mes con dificultad.`; }, color: "var(--p4)" },
+  { etiqueta: "Soledad", f: "E", ind: "Soledad frecuente últimas cuatro semanas", texto: v => {
+      const g = buscar("Soledad frecuente últimas cuatro semanas", "E").g.convivencia; return `se siente solo/a siempre o casi siempre. Entre quienes viven solos, ${fmt(g["Vive solo"][0], "proporcion")}.`; }, color: "var(--p5)" },
+  { etiqueta: "Vivienda", f: "E", ind: "Pasó frío dentro de la vivienda últimos doce meses", texto: v => {
+      const s = buscar("Satisfacción con vivienda", "E").g.total["Total 60+"][0]; return `pasó frío dentro de su vivienda el último año, aunque ${fmt(s, "proporcion")} está satisfecho/a con ella.`; }, color: "var(--p6)" },
+];
+const lista = document.getElementById("cifras-lista");
+CIFRAS.forEach(c => {
+  const ind = buscar(c.ind, c.f);
+  const r = ind.g.total[Object.keys(ind.g.total)[0]];
+  const b = document.createElement("button");
+  b.className = "tarjeta cifra";
+  b.style.setProperty("--color", c.color);
+  b.innerHTML = `<div class="etiqueta">${c.etiqueta}</div><div class="valor">${fmt(r[0], ind.unidad)}</div>
+    <p class="texto">${c.texto(r[0])}</p><div class="pie"><span>${FUENTE[c.f]}</span><span>Explorar →</span></div>`;
+  b.onclick = () => { abrirIndicador(ind.id); document.getElementById("visor").scrollIntoView(); };
+  lista.appendChild(b);
+});
+
+/* Fila de chips de grupo, compartida por los módulos */
+const GRUPOS_BASE = [
+  ["total", "Total 60+"], null,
+  ["sexo", "Mujeres"], ["sexo", "Hombres"], null,
+  ["edad", "60 a 69"], ["edad", "70 a 79"], ["edad", "80 y más"], null,
+  ["area", "Urbano"], ["area", "Rural"],
+];
+function crearChips(contenedor, grupos, inicial, alElegir) {
+  contenedor.innerHTML = "";
+  const botones = [];
+  grupos.forEach(gr => {
+    if (!gr) { const s = document.createElement("span"); s.className = "separador"; contenedor.appendChild(s); return; }
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = gr[1];
+    b.setAttribute("aria-pressed", gr[1] === inicial);
+    b.onclick = () => { botones.forEach(x => x.setAttribute("aria-pressed", x === b)); alElegir(gr); };
+    b.dataset.corte = gr[0]; b.dataset.grupo = gr[1];
+    botones.push(b);
+    contenedor.appendChild(b);
+  });
+  return botones;
+}
+function describirGrupo(corte, grupo) {
+  if (corte === "total") return "personas de 60 años o más";
+  if (corte === "sexo") return grupo.toLowerCase() + " de 60 años o más";
+  if (corte === "edad") return grupo === "80 y más" ? "personas de 80 años o más" : `personas de ${grupo} años`;
+  if (corte === "area") return `personas mayores de zonas ${grupo === "Urbano" ? "urbanas" : "rurales"}`;
+  if (corte === "convivencia") return `personas mayores que ${grupo === "Vive solo" ? "viven solas" : "viven acompañadas"}`;
+  return grupo;
+}
+
+/* ---------- Cien personas mayores ---------- */
+const CIEN = [
+  { corto: "Trabajan", f: "C", ind: "Ocupados", frase: "trabajan" },
+  { corto: "Pensión de vejez", f: "C", ind: "Recibe pensión de vejez", frase: "reciben una pensión de vejez" },
+  { corto: "PGU", f: "C", ind: "Recepción registrada de PGU", tema: "Pensiones", frase: "reciben la Pensión Garantizada Universal" },
+  { corto: "Viven solas", f: "C", ind: "Vive solo", tema: "Convivencia", frase: "viven sol{a}s" },
+  { corto: "Con menores de 18", f: "C", ind: "Con menores de 18", tema: "Convivencia", frase: "viven con niñas, niños o adolescentes" },
+  { corto: "Cuidadoras", f: "C", ind: "Persona mayor cuidadora", frase: "cuidan a otra persona" },
+  { corto: "Participan", f: "E", ind: "Participó en al menos una organización consultada", frase: "participan en alguna organización" },
+  { corto: "Dependencia", f: "C", ind: "Dependencia funcional", frase: "tienen dependencia funcional" },
+  { corto: "Pobreza", f: "C", ind: "Pobreza por ingresos", frase: "están en situación de pobreza por ingresos" },
+  { corto: "Deudas", f: "E", ind: "Tiene deudas excluyendo hipoteca", frase: "tienen deudas, sin contar hipotecas" },
+  { corto: "Soledad frecuente", f: "E", ind: "Soledad frecuente últimas cuatro semanas", frase: "se sienten sol{a}s siempre o casi siempre" },
+  { corto: "Síntomas PHQ-4", f: "E", ind: "Síntomas moderados o severos PHQ4", frase: "tienen síntomas moderados o severos de ansiedad o depresión",
+    nota: "PHQ-4 es una escala breve de síntomas, no un diagnóstico." },
+];
+CIEN.forEach(c => c.datos = buscar(c.ind, c.f, c.tema));
+const cien = { i: 0, grupo: ["total", "Total 60+"] };
+
+const cienSvg = document.getElementById("cien-svg");
+const figuras = [];
+for (let k = 0; k < 100; k++) {
+  const fila = Math.floor(k / 10), col = k % 10;
+  const g = el("g", { transform: `translate(${col * 30 + 4},${fila * 45 + 2})` }, cienSvg);
+  el("circle", { class: "persona", cx: 11, cy: 7, r: 6.5 }, g);
+  el("path", { class: "persona", d: "M1,40 V24 Q1,16 11,16 Q21,16 21,24 V40 Z" }, g);
+  figuras.push(g);
+}
+
+const cienInd = document.getElementById("cien-indicadores");
+CIEN.forEach((c, i) => {
+  const b = document.createElement("button");
+  b.className = "chip"; b.textContent = c.corto;
+  b.setAttribute("aria-pressed", i === cien.i);
+  b.onclick = () => {
+    cien.i = i;
+    cienInd.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b));
+    dibujarCien();
+  };
+  cienInd.appendChild(b);
+});
+crearChips(document.getElementById("cien-grupos"), GRUPOS_BASE, "Total 60+", gr => { cien.grupo = gr; dibujarCien(); });
+
+function dibujarCien() {
+  const c = CIEN[cien.i];
+  const [corte, grupo] = cien.grupo;
+  const r = c.datos.g[corte]?.[grupo];
+  const total = c.datos.g.total["Total 60+"];
+  const k = Math.round(r[0] * 100);
+  // Se colorea de abajo hacia arriba, como un vaso que se llena
+  figuras.forEach((g, idx) => {
+    const orden = (9 - Math.floor(idx / 10)) * 10 + (idx % 10);
+    const si = orden < k;
+    g.querySelectorAll(".persona").forEach(p => {
+      p.style.fill = si ? "var(--primario)" : "var(--linea-fuerte)";
+      p.style.transitionDelay = (orden * 4) + "ms";
+    });
+  });
+  const a = corte === "sexo" && grupo === "Hombres" ? "o" : "a";
+  document.getElementById("cien-frase").innerHTML =
+    `De cada 100 ${describirGrupo(corte, grupo)},<span class="num">${k}</span>${c.frase.replace("{a}", a)}.`;
+  document.getElementById("cien-detalle").innerHTML =
+    `Valor exacto: <b>${fmt(r[0], "proporcion")}</b> (IC95 ${fmt(r[1], "proporcion")} a ${fmt(r[2], "proporcion")}), redondeado a personas enteras.` +
+    (corte !== "total" ? ` En el total de personas mayores: ${fmt(total[0], "proporcion")}.` : "") +
+    ` ${FUENTE[c.f]}, n = ${nf0.format(r[3])}.` + (esAlerta(r[5]) ? " Precisión limitada: leer con cautela." : "") +
+    (c.nota ? ` ${c.nota}` : "") +
+    ` <a href="#visor" data-id="${c.datos.id}">Ver en el explorador →</a>`;
+  document.querySelector("#cien-detalle a").onclick = ev => { abrirIndicador(c.datos.id); };
+}
+dibujarCien();
+
+/* ---------- Las dos caras ---------- */
+const CARAS = [
+  { titulo: "Vivienda", color: "var(--p6)",
+    a: ["Satisfacción con vivienda", "Está satisfecho/a con su vivienda"],
+    b: ["Pasó frío dentro de la vivienda últimos doce meses", "Pasó frío dentro de ella el último año"],
+    nota: "La buena evaluación de la vivienda convive con problemas de habitabilidad." },
+  { titulo: "La vida y el dinero", color: "var(--p1)",
+    a: ["Satisfacción con vida", "Está satisfecho/a con su vida"],
+    b: ["Llega a fin de mes con dificultad", "Su hogar llega a fin de mes con dificultad"],
+    nota: "Estar satisfecho con la vida no significa tener holgura económica." },
+  { titulo: "Compañía", color: "var(--p5)",
+    a: ["Satisfacción con relaciones personales", "Está satisfecho/a con sus relaciones personales"],
+    b: ["Soledad al menos a veces últimas cuatro semanas", "Se sintió solo/a al menos a veces en el último mes"],
+    nota: "Tener buenas relaciones no elimina la experiencia de soledad." },
+  { titulo: "Salud", color: "var(--p3)",
+    a: ["Satisfacción con salud", "Está satisfecho/a con su salud"],
+    b: ["Desprotección financiera frente a problemas de salud", "Se siente desprotegido/a financieramente ante un problema de salud"],
+    nota: "Valorar la propia salud no quita el temor a no poder costear un problema." },
+  { titulo: "Barrio", color: "var(--p2)",
+    a: ["Participó en al menos una organización consultada", "Participa en alguna organización"],
+    b: ["Dejó de salir de noche por temor al delito", "Dejó de salir de noche por temor al delito"],
+    nota: "La participación es alta, pero el temor limita el uso del espacio público." },
+  { titulo: "Sentido y tiempo", color: "var(--p4)",
+    a: ["Siente que lo que hace vale la pena", "Siente que lo que hace vale la pena"],
+    b: ["Desearía dedicar más tiempo a ocio vida social y pasatiempos", "Desearía más tiempo para ocio, vida social y pasatiempos"],
+    nota: "Una vida con sentido puede dejar poco espacio para el descanso." },
+];
+CARAS.forEach(c => { c.da = buscar(c.a[0], "E"); c.db = buscar(c.b[0], "E"); });
+let grupoCaras = ["total", "Total 60+"];
+crearChips(document.getElementById("caras-grupos"),
+  [...GRUPOS_BASE, null, ["convivencia", "Vive solo"], ["convivencia", "Vive acompañado"]],
+  "Total 60+", gr => { grupoCaras = gr; dibujarCaras(); });
+
+const listaCaras = document.getElementById("caras-lista");
+const tarjetasCaras = CARAS.map(c => {
+  const t = document.createElement("article");
+  t.className = "tarjeta cara";
+  t.style.setProperty("--color", c.color);
+  const fila = (texto, color) => `<div class="cara-fila"><div class="txt"><span>${texto}</span><b></b></div>
+    <div class="cara-pista"><div class="cara-barra" style="background:${color};width:0"></div><div class="cara-ref"></div></div></div>`;
+  t.innerHTML = `<h3>${c.titulo}</h3>${fila(c.a[1], "var(--primario)")}${fila(c.b[1], "var(--amarillo-dato)")}<p class="nota">${c.nota}</p>`;
+  listaCaras.appendChild(t);
+  return t;
+});
+
+function dibujarCaras() {
+  const [corte, grupo] = grupoCaras;
+  CARAS.forEach((c, i) => {
+    const filas = tarjetasCaras[i].querySelectorAll(".cara-fila");
+    [[c.da, c.a[1]], [c.db, c.b[1]]].forEach(([ind, texto], j) => {
+      const r = ind.g[corte]?.[grupo];
+      const t = ind.g.total["Total 60+"];
+      const f = filas[j];
+      f.querySelector("b").textContent = r ? fmt(r[0], "proporcion") + (esAlerta(r[5]) ? " !" : "") : "—";
+      f.querySelector(".cara-barra").style.width = r ? (r[0] * 100) + "%" : "0";
+      const ref = f.querySelector(".cara-ref");
+      ref.style.left = (t[0] * 100) + "%";
+      ref.style.display = corte === "total" ? "none" : "block";
+      const html = r ? `<b>${texto}</b><br>${describirGrupo(corte, grupo)}: <b>${fmt(r[0], "proporcion")}</b> <span class="t-tenue">IC95 ${fmt(r[1], "proporcion")} a ${fmt(r[2], "proporcion")}</span>` +
+        (corte !== "total" ? `<br>Total 60+: ${fmt(t[0], "proporcion")}` : "") +
+        `<br><span class="t-tenue">EBS 2025 · n = ${nf0.format(r[3])}${esAlerta(r[5]) ? " · " + r[5] : ""}</span>` : "";
+      f.onmouseenter = ev => r && mostrarTip(html, ev);
+      f.onmousemove = moverTip;
+      f.onmouseleave = ocultarTip;
+    });
+  });
+}
+dibujarCaras();
+
+/* ---------- Visor ---------- */
+const CORTES = [
+  ["sexo", "Sexo"], ["edad", "Edad"], ["area", "Área"], ["convivencia", "Convivencia"],
+  ["educacion", "Educación"], ["pobreza", "Pobreza"],
+];
+const estado = { fuente: "todas", tema: null, id: null, corte: "sexo", ic: true, pob: { sexo: "", edad: "", area: "" } };
+// Dimensiones que se pueden cruzar entre sí (clave "sexo|edad|area" en ind.x).
+const DIMS = ["sexo", "edad", "area"];
+const ETQ = {
+  sexo: { H: "Hombres", M: "Mujeres" },
+  edad: { 1: "60 a 69", 2: "70 a 79", 3: "80 y más" },
+  area: { U: "Urbano", R: "Rural" },
+};
+const clavePob = p => DIMS.map(k => p[k] || "").join("|");
+const nombrePob = p => DIMS.filter(k => p[k]).map(k => ETQ[k][p[k]]).join(" · ");
+const hayFiltro = () => DIMS.some(k => estado.pob[k]);
+const segPob = document.querySelectorAll("#f-pob .segmentado");
+segPob.forEach(s => s.querySelectorAll("button").forEach(b => b.onclick = () => {
+  const dim = s.dataset.dim;
+  estado.pob[dim] = b.dataset.v;
+  // Si se filtra la dimensión que se estaba comparando, o un corte sin cruces
+  // (educación, convivencia, pobreza), pasar a comparar por una dimensión libre.
+  if (b.dataset.v && (estado.corte === dim || !DIMS.includes(estado.corte)))
+    estado.corte = DIMS.find(k => !estado.pob[k]) ?? DIMS.find(k => k !== dim);
+  dibujarVisor();
+}));
+const selTema = document.getElementById("f-tema");
+const selInd = document.getElementById("f-ind");
+
+function indicadoresFuente() {
+  return D.indicadores.filter(i => estado.fuente === "todas" || i.f === estado.fuente);
+}
+function llenarTemas() {
+  const temas = [...new Set(indicadoresFuente().map(i => i.tema))].sort((a, b) => a.localeCompare(b, "es"));
+  selTema.innerHTML = temas.map(t => `<option>${t}</option>`).join("");
+  if (!temas.includes(estado.tema)) estado.tema = temas[0];
+  selTema.value = estado.tema;
+}
+function llenarIndicadores() {
+  const inds = indicadoresFuente().filter(i => i.tema === estado.tema);
+  selInd.innerHTML = inds.map(i => `<option value="${i.id}">${i.nombre}${estado.fuente === "todas" ? " · " + FUENTE[i.f] : ""}</option>`).join("");
+  if (!inds.some(i => i.id === estado.id)) estado.id = inds[0].id;
+  selInd.value = estado.id;
+}
+function abrirIndicador(id) {
+  const ind = D.indicadores[id];
+  if (estado.fuente !== "todas" && estado.fuente !== ind.f) estado.fuente = "todas";
+  document.querySelectorAll("#f-fuente button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === estado.fuente));
+  estado.tema = ind.tema; estado.id = id;
+  llenarTemas(); llenarIndicadores(); dibujarVisor();
+}
+
+document.querySelectorAll("#f-fuente button").forEach(b => b.onclick = () => {
+  estado.fuente = b.dataset.v;
+  document.querySelectorAll("#f-fuente button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  llenarTemas(); llenarIndicadores(); dibujarVisor();
+});
+selTema.onchange = () => { estado.tema = selTema.value; llenarIndicadores(); dibujarVisor(); };
+selInd.onchange = () => { estado.id = +selInd.value; dibujarVisor(); };
+const btnIC = document.getElementById("f-ic");
+btnIC.onclick = () => { estado.ic = !estado.ic; btnIC.setAttribute("aria-pressed", estado.ic); dibujarVisor(); };
+
+function pasoLindo(max, n = 4) {
+  const bruto = max / n, mag = 10 ** Math.floor(Math.log10(bruto));
+  const f = bruto / mag;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag;
+}
+function fmtEje(v, unidad) {
+  if (unidad === "proporcion") return nf0.format(v * 100) + "%";
+  if (unidad === "pesos") return v >= 1e6 ? "$" + nf1.format(v / 1e6) + " M" : "$" + nf0.format(v / 1e3) + " mil";
+  return nf0.format(v);
+}
+
+function dibujarVisor() {
+  const ind = D.indicadores[estado.id];
+  const conCruces = !!ind.x;
+  // Sin cruces disponibles, los filtros de población no aplican a este indicador.
+  const filtrando = conCruces && hayFiltro();
+  const disponible = k => ind.g[k] && (!filtrando || DIMS.includes(k));
+  const cortesDisp = CORTES.filter(([k]) => disponible(k));
+  if (!disponible(estado.corte)) estado.corte = cortesDisp[0]?.[0] ?? "total";
+
+  const chips = document.getElementById("f-corte");
+  chips.innerHTML = "";
+  CORTES.forEach(([k, nom]) => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.textContent = nom;
+    b.disabled = !disponible(k);
+    if (ind.g[k] && b.disabled) b.title = "No disponible con filtros de población";
+    b.setAttribute("aria-pressed", k === estado.corte);
+    b.onclick = () => { estado.corte = k; dibujarVisor(); };
+    chips.appendChild(b);
+  });
+  if (!cortesDisp.length) {
+    const s = document.createElement("span");
+    s.style.cssText = "font-size:.85rem;color:var(--texto-suave)";
+    s.textContent = "Este indicador solo está disponible para el total.";
+    chips.appendChild(s);
+  }
+
+  // Filtros de población: la dimensión que se compara queda libre.
+  segPob.forEach(s => {
+    const dim = s.dataset.dim, libre = dim === estado.corte;
+    s.querySelectorAll("button").forEach(b => {
+      b.disabled = !conCruces;
+      b.setAttribute("aria-pressed", (libre ? "" : estado.pob[dim]) === b.dataset.v);
+    });
+  });
+  const nota = document.getElementById("f-pob-nota");
+  if (!conCruces) nota.textContent = hayFiltro() ? "Este indicador no tiene cruces por sexo, edad y área: se muestra para toda la población." : "Este indicador no permite filtrar por sexo, edad y área.";
+  else if (hayFiltro() && DIMS.includes(estado.corte) && estado.pob[estado.corte]) nota.textContent = `Se compara según ${CORTES.find(c => c[0] === estado.corte)[1].toLowerCase()}, así que ese filtro no se aplica.`;
+  else if (filtrando) nota.textContent = "Educación, convivencia y pobreza no se pueden combinar con estos filtros.";
+  else nota.textContent = "";
+
+  const totalClave = Object.keys(ind.g.total || {})[0];
+  const total = totalClave ? ind.g.total[totalClave] : null;
+  const filas = [];
+  if (total) filas.push({ nombre: totalClave, r: total, esTotal: true });
+  let base = null;
+  if (filtrando) {
+    // Población base: los filtros elegidos, sin la dimensión que se compara.
+    const pobBase = { ...estado.pob };
+    if (DIMS.includes(estado.corte)) pobBase[estado.corte] = "";
+    const kb = clavePob(pobBase);
+    if (kb !== "||" && ind.x[kb]) {
+      base = { nombre: nombrePob(pobBase), r: ind.x[kb], esTotal: true, esBase: true };
+      filas.push(base);
+    }
+    if (DIMS.includes(estado.corte)) {
+      for (const [v, nom] of Object.entries(ETQ[estado.corte])) {
+        const r = ind.x[clavePob({ ...pobBase, [estado.corte]: v })];
+        if (r) filas.push({ nombre: nom, r });
+      }
+    }
+  } else if (estado.corte !== "total" && ind.g[estado.corte])
+    for (const [nom, r] of Object.entries(ind.g[estado.corte])) filas.push({ nombre: nom, r });
+  const refFila = base ?? (total ? filas[0] : null);
+
+  document.getElementById("g-titulo").textContent = ind.nombre;
+  document.getElementById("g-universo").textContent = `${FUENTE[ind.f]} · ${ind.universo}` + (base ? ` · Población: ${base.nombre}` : "");
+
+  // Gráfico de barras horizontales
+  const svg = document.getElementById("grafico");
+  svg.innerHTML = "";
+  const W = svg.clientWidth || 700;
+  const angosto = W < 520;
+  const izq = angosto ? 128 : 230, der = 64, sup = 22, filaH = 38, barraH = 20;
+  const H = sup + filas.length * filaH + 8;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("height", H);
+  const conIC = estado.ic;
+  let maxV = Math.max(...filas.map(f => conIC && f.r[2] != null ? f.r[2] : f.r[0]));
+  if (ind.unidad === "proporcion") maxV = Math.min(1, maxV);
+  const paso = pasoLindo(maxV);
+  const tope = Math.ceil(maxV / paso) * paso || 1;
+  const x = v => izq + (Math.max(0, v) / tope) * (W - izq - der);
+
+  for (let t = 0; t <= tope + 1e-9; t += paso) {
+    el("line", { class: t === 0 ? "base" : "grilla", x1: x(t), x2: x(t), y1: sup - 6, y2: H - 4 }, svg);
+    const tx = el("text", { class: "eje", x: x(t), y: sup - 10, "text-anchor": "middle" }, svg);
+    tx.textContent = fmtEje(t, ind.unidad);
+  }
+
+  filas.forEach((f, i) => {
+    const [e, lo, hi, n, cv, cal] = f.r;
+    const y = sup + i * filaH + (filaH - barraH) / 2;
+    const g = el("g", { class: "fila" }, svg);
+    el("rect", { x: 0, y: y - 8, width: W, height: filaH, fill: "transparent" }, g);
+    const nombre = el("text", { class: "nombre" + (f.esTotal ? " total" : ""), x: izq - 12, y: y + barraH / 2 + 5, "text-anchor": "end" }, g);
+    nombre.textContent = angosto && f.esBase ? "Pob. elegida"
+      : angosto && f.nombre.length > 14 ? f.nombre.slice(0, 13) + "…" : f.nombre;
+    if (esAlerta(cal)) {
+      const a = el("text", { class: "alerta", x: 6, y: y + barraH / 2 + 5 }, g);
+      a.textContent = "!";
+    }
+    const x0 = x(0), x1 = x(e);
+    const w = Math.max(x1 - x0, 1.5), rr = Math.min(4, w / 2);
+    el("path", {
+      class: "barra",
+      d: `M${x0},${y} H${x0 + w - rr} Q${x0 + w},${y} ${x0 + w},${y + rr} V${y + barraH - rr} Q${x0 + w},${y + barraH} ${x0 + w - rr},${y + barraH} H${x0} Z`,
+      fill: f.esBase ? "var(--primario-oscuro)" : f.esTotal ? "var(--referencia)" : "var(--primario)",
+    }, g);
+    let fin = x1;
+    if (conIC && lo != null && hi != null && hi > lo) {
+      const cy = y + barraH / 2;
+      el("line", { class: "ic", x1: x(lo), x2: x(hi), y1: cy, y2: cy }, g);
+      el("line", { class: "ic", x1: x(lo), x2: x(lo), y1: cy - 5, y2: cy + 5 }, g);
+      el("line", { class: "ic", x1: x(hi), x2: x(hi), y1: cy - 5, y2: cy + 5 }, g);
+      fin = Math.max(fin, x(hi));
+    }
+    const val = el("text", { class: "cifra-barra", x: fin + 6, y: y + barraH / 2 + 5 }, g);
+    val.textContent = fmt(e, ind.unidad);
+
+    const html = `<b>${f.nombre}</b><br>${fmt(e, ind.unidad)}` +
+      (lo != null && hi > lo ? ` <span class="t-tenue">IC95 ${fmt(lo, ind.unidad)} a ${fmt(hi, ind.unidad)}</span>` : "") +
+      `<br><span class="t-tenue">n = ${nf0.format(n)}${cv != null ? " · CV " + nf1.format(cv * 100) + "%" : ""}</span>` +
+      (cal && cal !== "Precisión favorable" ? `<br><span class="t-tenue">${cal}</span>` : "");
+    g.onmouseenter = ev => mostrarTip(html, ev);
+    g.onmousemove = moverTip;
+    g.onmouseleave = ocultarTip;
+  });
+
+  const iRef = filas.indexOf(refFila);
+  if (refFila && filas.length > iRef + 1) {
+    const v = refFila.r[0];
+    el("line", { class: "ref", x1: x(v), x2: x(v), y1: sup + (iRef + 1) * filaH - 4, y2: H - 4 }, svg);
+  }
+
+  const hayAlerta = filas.some(f => esAlerta(f.r[5]));
+  document.getElementById("g-pie").innerHTML =
+    (total ? `<span><i class="clave-total"></i>Total 60+</span>` : "") +
+    (base ? `<span><i class="clave-total" style="background:var(--primario-oscuro)"></i>Población elegida</span>` : "") +
+    (filas.length > iRef + 1 ? `<span><i class="clave-barra"></i>Grupo</span><span><i class="clave-ref"></i>Valor ${base ? "de la población elegida" : "del total"}</span>` : "") +
+    (conIC ? `<span>— Intervalo de confianza 95%</span>` : "") +
+    (hayAlerta ? `<span><b style="color:#B26A00">!</b> Precisión limitada, leer con cautela</span>` : "");
+
+  // Tabla
+  document.getElementById("g-tabla").innerHTML =
+    `<thead><tr><th>Grupo</th><th class="num">Estimación</th><th class="num">IC 95%</th><th class="num">n</th><th class="num">CV</th><th>Precisión</th></tr></thead><tbody>` +
+    filas.map(f => {
+      const [e, lo, hi, n, cv, cal] = f.r;
+      return `<tr><td>${f.nombre}</td><td class="num">${fmt(e, ind.unidad)}</td><td class="num">${lo != null && hi > lo ? fmt(lo, ind.unidad) + " a " + fmt(hi, ind.unidad) : "—"}</td><td class="num">${nf0.format(n)}</td><td class="num">${cv != null ? nf1.format(cv * 100) + "%" : "—"}</td><td>${cal || "—"}</td></tr>`;
+    }).join("") + `</tbody>`;
+
+  // Cómo leerlo
+  let lectura = `<strong>Cómo leerlo</strong>`;
+  if (total) lectura += `<p>En el total de ${totalClave.startsWith("Hogares") ? "hogares" : "personas de 60 años o más"}, el valor es <b>${fmt(total[0], ind.unidad)}</b>.</p>`;
+  if (base) lectura += `<p>En la población elegida (${base.nombre}) es <b>${fmt(base.r[0], ind.unidad)}</b>${esAlerta(base.r[5]) ? ", con precisión limitada" : ""}.</p>`;
+  const grupos = filas.filter(f => !f.esTotal);
+  if (grupos.length > 1) {
+    const ord = [...grupos].sort((a, b) => b.r[0] - a.r[0]);
+    const a = ord[0], z = ord[ord.length - 1];
+    const dif = ind.unidad === "proporcion" ? puntos(a.r[0] - z.r[0]).replace("+", "") : fmt(a.r[0] - z.r[0], ind.unidad);
+    lectura += `<p>${base ? "Dentro de esa población, por" : "Por"} ${CORTES.find(c => c[0] === estado.corte)[1].toLowerCase()}, el valor más alto está en <b>${a.nombre}</b> (${fmt(a.r[0], ind.unidad)}) y el más bajo en <b>${z.nombre}</b> (${fmt(z.r[0], ind.unidad)}), una distancia de ${dif}.</p>`;
+    if (a.r[1] != null && z.r[2] != null && a.r[2] > a.r[1]) {
+      lectura += a.r[1] > z.r[2]
+        ? `<p>Sus intervalos de 95% no se superponen: la diferencia es mayor que la incertidumbre de la muestra.</p>`
+        : `<p>Sus intervalos de 95% se superponen: la diferencia podría deberse a la muestra.</p>`;
+    }
+  }
+  if (/[Mm]ediana/.test(ind.nombre)) lectura += `<p>Las medianas ponderadas se presentan sin intervalo de confianza.</p>`;
+  if (grupos.some(f => esAlerta(f.r[5]))) lectura += `<p>Algunos grupos tienen precisión limitada (marcados con !).</p>`;
+  document.getElementById("g-lectura").innerHTML = lectura;
+
+  document.getElementById("g-ficha").innerHTML =
+    `<dt>Encuesta</dt><dd>${FUENTE[ind.f]}</dd><dt>Universo</dt><dd>${ind.universo}</dd><dt>Variable de origen</dt><dd><code>${ind.var}</code></dd>` +
+    (total ? `<dt>Casos válidos (total)</dt><dd>${nf0.format(total[3])}</dd>` : "") +
+    (base ? `<dt>Casos válidos (población elegida)</dt><dd>${nf0.format(base.r[3])}</dd>` : "");
+}
+
+// En pantallas angostas los rótulos de la flor pasan a la leyenda: se recorta el margen del SVG.
+function ajustarFlor() {
+  flor.setAttribute("viewBox", innerWidth <= 640 ? "-232 -232 464 464" : "-300 -290 600 580");
+}
+
+ajustarFlor();
+llenarTemas();
+abrirIndicador(buscar("Llega a fin de mes con dificultad", "E").id);
+let espera;
+addEventListener("resize", () => { clearTimeout(espera); espera = setTimeout(() => { ajustarFlor(); dibujarVisor(); }, 150); });
+})();
+</script>
+</body>
+</html>
