@@ -233,6 +233,7 @@ section.bloque { padding: 72px 0; }
 .segmentado button:disabled { opacity: .4; cursor: not-allowed; }
 .pob-nota { font-size: .8rem; color: var(--texto-suave); margin: 6px 0 0; min-height: 1em; }
 .pob-nota:empty { display: none; }
+.flor-pob { margin-top: 4px; }
 #grafico { width: 100%; display: block; margin-top: 6px; }
 #grafico text { font-family: inherit; }
 #grafico .eje { font-size: 12px; fill: var(--texto-tenue); font-variant-numeric: tabular-nums; }
@@ -322,7 +323,20 @@ footer a { color: #fff; font-weight: 700; }
     <div class="tarjeta flor-tarjeta">
       <h2>La flor de la longevidad</h2>
       <p class="nota">Cada pétalo es una dimensión del bienestar. Su largo va de 0 a 100%: más largo es mejor.</p>
-      <div class="chips" id="flor-grupos" role="group" aria-label="Grupo de personas mayores"></div>
+      <div class="pob-grupos flor-pob" id="flor-grupos" role="group" aria-label="Grupo de personas mayores">
+        <div class="pob-dim"><span class="pob-rot">Sexo</span>
+          <div class="segmentado chico" data-dim="sexo" role="group" aria-label="Sexo">
+            <button data-v="" aria-pressed="true" aria-label="Ambos sexos">Ambos</button><button data-v="M" aria-pressed="false">Mujeres</button><button data-v="H" aria-pressed="false">Hombres</button>
+          </div></div>
+        <div class="pob-dim"><span class="pob-rot">Edad</span>
+          <div class="segmentado chico" data-dim="edad" role="group" aria-label="Edad">
+            <button data-v="" aria-pressed="true" aria-label="Todas las edades">Todas</button><button data-v="1" aria-pressed="false">60–69</button><button data-v="2" aria-pressed="false">70–79</button><button data-v="3" aria-pressed="false">80+</button>
+          </div></div>
+        <div class="pob-dim"><span class="pob-rot">Área</span>
+          <div class="segmentado chico" data-dim="area" role="group" aria-label="Área">
+            <button data-v="" aria-pressed="true" aria-label="Urbano y rural">Todas</button><button data-v="U" aria-pressed="false">Urbano</button><button data-v="R" aria-pressed="false">Rural</button>
+          </div></div>
+      </div>
       <svg id="flor" viewBox="-300 -290 600 580" role="img" aria-labelledby="flor-desc"><desc id="flor-desc">Flor de seis pétalos con indicadores de bienestar para el grupo seleccionado.</desc></svg>
       <ul class="leyenda-flor" id="flor-leyenda"></ul>
       <div class="como-leerlo" id="flor-lectura" aria-live="polite"></div>
@@ -551,6 +565,17 @@ function moverTip(ev) {
 }
 function ocultarTip() { tip.style.opacity = 0; }
 
+/* ---------- Cruces de población (flor y visor) ---------- */
+// Dimensiones que se pueden cruzar entre sí (clave "sexo|edad|area" en ind.x).
+const DIMS = ["sexo", "edad", "area"];
+const ETQ = {
+  sexo: { H: "Hombres", M: "Mujeres" },
+  edad: { 1: "60 a 69", 2: "70 a 79", 3: "80 y más" },
+  area: { U: "Urbano", R: "Rural" },
+};
+const clavePob = p => DIMS.map(k => p[k] || "").join("|");
+const nombrePob = p => DIMS.filter(k => p[k]).map(k => ETQ[k][p[k]]).join(" · ");
+
 /* ---------- La flor ---------- */
 const PETALOS = [
   { titulo: "Economía", texto: "Llega a fin de mes sin dificultad", f: "E", ind: "Llega a fin de mes con dificultad", invertir: true, color: "var(--p1)" },
@@ -563,15 +588,9 @@ const PETALOS = [
 ];
 PETALOS.forEach(p => p.datos = buscar(p.ind, p.f));
 
-const GRUPOS_FLOR = [
-  ["total", "Total 60+"], null,
-  ["sexo", "Mujeres"], ["sexo", "Hombres"], null,
-  ["edad", "60 a 69"], ["edad", "70 a 79"], ["edad", "80 y más"], null,
-  ["area", "Urbano"], ["area", "Rural"],
-];
-
-function valorPetalo(p, corte, grupo) {
-  const r = p.datos?.g?.[corte]?.[grupo];
+// pob: { sexo, edad, area } con códigos de ETQ; vacío = todos.
+function valorPetalo(p, pob) {
+  const r = p.datos?.x?.[clavePob(pob)] ?? (clavePob(pob) === "||" ? Object.values(p.datos?.g?.total ?? {})[0] : null);
   if (!r) return null;
   const [e, lo, hi, n, cv, cal] = r;
   return p.invertir
@@ -617,39 +636,35 @@ const nodos = PETALOS.map((p, i) => {
   return { path, ref, t2 };
 });
 
-let grupoFlor = ["total", "Total 60+"];
-const chipsFlor = document.getElementById("flor-grupos");
-GRUPOS_FLOR.forEach(gr => {
-  if (!gr) { const s = document.createElement("span"); s.className = "separador"; chipsFlor.appendChild(s); return; }
-  const b = document.createElement("button");
-  b.className = "chip"; b.textContent = gr[1];
-  b.setAttribute("aria-pressed", gr[1] === grupoFlor[1]);
-  b.onclick = () => {
-    grupoFlor = gr;
-    chipsFlor.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b));
-    dibujarFlor();
-  };
-  chipsFlor.appendChild(b);
-});
+const pobFlor = { sexo: "", edad: "", area: "" };
+document.querySelectorAll("#flor-grupos .segmentado").forEach(s => s.querySelectorAll("button").forEach(b => b.onclick = () => {
+  pobFlor[s.dataset.dim] = b.dataset.v;
+  s.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  dibujarFlor();
+}));
 
 function puntos(x) { return (x >= 0 ? "+" : "−") + nf1.format(Math.abs(x * 100)) + " pp"; }
 
 function dibujarFlor() {
-  const [corte, grupo] = grupoFlor;
-  const esTotal = corte === "total";
+  const esTotal = clavePob(pobFlor) === "||";
+  const grupo = esTotal ? "Total 60+" : nombrePob(pobFlor);
   const leyenda = document.getElementById("flor-leyenda");
   leyenda.innerHTML = "";
   const filas = PETALOS.map((p, i) => {
-    const v = valorPetalo(p, corte, grupo);
-    const t = valorPetalo(p, "total", "Total 60+");
+    const v = valorPetalo(p, pobFlor);
+    const t = valorPetalo(p, {});
     const n = nodos[i];
     fijarForma(n.path, formaPetalo(v ? v.e : 0));
     fijarForma(n.ref, formaPetalo(t.e));
     n.ref.style.opacity = esTotal ? 0 : 1;
-    n.t2.textContent = v ? fmt(v.e, "proporcion") : "—";
-    const tipHtml = () => `<b>${p.titulo}</b><br>${p.texto}<br><b>${fmt(v.e, "proporcion")}</b> <span class="t-tenue">IC95 ${fmt(v.lo, "proporcion")} a ${fmt(v.hi, "proporcion")}</span><br>` +
+    const alerta = v && esAlerta(v.cal);
+    n.t2.textContent = v ? fmt(v.e, "proporcion") + (alerta ? " !" : "") : "—";
+    const tipHtml = () => `<b>${p.titulo}</b><br>${p.texto}<br>` +
+      (v ? `<b>${fmt(v.e, "proporcion")}</b> <span class="t-tenue">IC95 ${fmt(v.lo, "proporcion")} a ${fmt(v.hi, "proporcion")}</span><br>` : "Sin dato para este grupo<br>") +
       (esTotal ? "" : `Total 60+: ${fmt(t.e, "proporcion")}<br>`) +
-      `<span class="t-tenue">${grupo} · ${FUENTE[p.f]} · n = ${nf0.format(v.n)}</span>` + (p.nota ? `<br><span class="t-tenue">${p.nota}</span>` : "");
+      `<span class="t-tenue">${grupo} · ${FUENTE[p.f]}${v ? " · n = " + nf0.format(v.n) : ""}</span>` +
+      (alerta ? `<br><span class="t-tenue">${v.cal}: leer con cautela</span>` : "") +
+      (p.nota ? `<br><span class="t-tenue">${p.nota}</span>` : "");
     n.path.onmouseenter = ev => mostrarTip(tipHtml(), ev);
     n.path.onmousemove = moverTip;
     n.path.onmouseleave = ocultarTip;
@@ -659,26 +674,29 @@ function dibujarFlor() {
     const li = document.createElement("li");
     li.innerHTML = `<i class="punto" style="background:${p.color}"></i>
       <span><b>${p.titulo}</b><small>${p.texto} · ${FUENTE[p.f]}</small></span>
-      <span><span class="valor">${fmt(v.e, "proporcion")}</span>${esTotal ? "" : `<span class="delta">${puntos(v.e - t.e)}</span>`}</span>`;
+      <span><span class="valor">${v ? fmt(v.e, "proporcion") + (alerta ? ' <b style="color:#B26A00">!</b>' : "") : "—"}</span>${esTotal || !v ? "" : `<span class="delta">${puntos(v.e - t.e)}</span>`}</span>`;
     li.onmouseenter = () => n.path.classList.add("activo");
     li.onmouseleave = () => n.path.classList.remove("activo");
     leyenda.appendChild(li);
     return { p, v, t };
   });
 
-  const orden = [...filas].sort((a, b) => b.v.e - a.v.e);
+  const conDato = filas.filter(f => f.v);
+  const orden = [...conDato].sort((a, b) => b.v.e - a.v.e);
   const alto = orden[0], bajo = orden[orden.length - 1];
-  const quien = esTotal ? "las personas de 60 años o más" : `el grupo ${grupo.toLowerCase().startsWith("6") || grupo.startsWith("7") || grupo.startsWith("8") ? "de " + grupo + " años" : "«" + grupo + "»"}`;
+  const quien = esTotal ? "las personas de 60 años o más"
+    : clavePob(pobFlor) === "|" + pobFlor.edad + "|" ? `el grupo de ${grupo} años` : `el grupo «${grupo}»`;
   let texto = `<strong>Cómo leerlo</strong><p>Para ${quien}, el pétalo más largo es <b>${alto.p.titulo.toLowerCase()}</b> (${fmt(alto.v.e, "proporcion")}) y el más corto, <b>${bajo.p.titulo.toLowerCase()}</b> (${fmt(bajo.v.e, "proporcion")}).</p>`;
+  if (conDato.some(f => esAlerta(f.v.cal))) texto += `<p>Los valores marcados con <b style="color:#B26A00">!</b> se basan en pocos casos: léelos con cautela.</p>`;
   if (!esTotal) {
-    const mayor = [...filas].sort((a, b) => Math.abs(b.v.e - b.t.e) - Math.abs(a.v.e - a.t.e))[0];
+    const mayor = [...conDato].sort((a, b) => Math.abs(b.v.e - b.t.e) - Math.abs(a.v.e - a.t.e))[0];
     const d = mayor.v.e - mayor.t.e;
     const separado = mayor.v.hi < mayor.t.lo || mayor.v.lo > mayor.t.hi;
     texto += `<p>La mayor distancia con el total está en <b>${mayor.p.titulo.toLowerCase()}</b>: ${puntos(d)} (${fmt(mayor.v.e, "proporcion")} frente a ${fmt(mayor.t.e, "proporcion")}). ` +
       (separado ? "Los intervalos de confianza no se superponen." : "Los intervalos de confianza se superponen, así que la diferencia puede deberse a la muestra.") + `</p>`;
-    if (corte === "edad" && grupo === "60 a 69") texto += `<p>${PETALOS[1].nota}</p>`;
+    if (pobFlor.edad === "1") texto += `<p>${PETALOS[1].nota}</p>`;
   } else {
-    texto += `<p>Elige un grupo para compararlo con el total, que queda dibujado con línea punteada.</p>`;
+    texto += `<p>Elige sexo, edad y área, solos o combinados, para comparar ese grupo con el total, que queda dibujado con línea punteada.</p>`;
   }
   texto += `<p style="color:var(--texto-suave);font-size:.85rem">Cada pétalo viene de una pregunta distinta, de CASEN 2024 o de la EBS 2025. Los pétalos no se suman entre sí.</p>`;
   document.getElementById("flor-lectura").innerHTML = texto;
@@ -890,17 +908,8 @@ const CORTES = [
   ["educacion", "Educación"], ["pobreza", "Pobreza"],
 ];
 const estado = { fuente: "todas", tema: null, id: null, corte: "sexo", ic: true, pob: { sexo: "", edad: "", area: "" } };
-// Dimensiones que se pueden cruzar entre sí (clave "sexo|edad|area" en ind.x).
-const DIMS = ["sexo", "edad", "area"];
-const ETQ = {
-  sexo: { H: "Hombres", M: "Mujeres" },
-  edad: { 1: "60 a 69", 2: "70 a 79", 3: "80 y más" },
-  area: { U: "Urbano", R: "Rural" },
-};
-const clavePob = p => DIMS.map(k => p[k] || "").join("|");
-const nombrePob = p => DIMS.filter(k => p[k]).map(k => ETQ[k][p[k]]).join(" · ");
 const hayFiltro = () => DIMS.some(k => estado.pob[k]);
-const segPob = document.querySelectorAll("#f-pob .segmentado");
+const segPob = document.querySelectorAll("#f-pob .segmentado[data-dim]");
 segPob.forEach(s => s.querySelectorAll("button").forEach(b => b.onclick = () => {
   const dim = s.dataset.dim;
   estado.pob[dim] = b.dataset.v;
